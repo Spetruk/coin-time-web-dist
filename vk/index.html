@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Coin Time</title>
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+  <main id="game">
+    <canvas id="unity-canvas" tabindex="0" aria-label="Coin Time"></canvas>
+    <div id="loading" role="status" aria-live="polite">
+      <strong>Coin Time</strong>
+      <progress id="progress" max="1" value="0" aria-label="Загрузка"></progress>
+    </div>
+    <div id="error" role="alert" hidden>
+      <p id="error-text"></p>
+      <button id="restart" type="button">Перезагрузить</button>
+    </div>
+  </main>
+  <script src="platform-provider.js"></script>
+  <script src="platform-runtime.js"></script>
+  <script>
+    window.startCoinTime({
+      loader: "Build/release-web.loader.js",
+      dataUrl: "Build/release-web.data.unityweb",
+      frameworkUrl: "Build/release-web.framework.js.unityweb",
+      codeUrl: "Build/release-web.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "Spetruk",
+      productName: "Coin Time",
+      productVersion: "7"
+    });
+  </script>
+</body>
+</html>
