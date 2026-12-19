@@ -20,6 +20,29 @@
     ]).finally(() => clearTimeout(timer));
   }
 
+  async function prepareAssetCache() {
+    let workers;
+    let onControllerChange;
+    try {
+      workers = navigator.serviceWorker;
+      if (!workers) return;
+      const workerUrl = new URL("asset-cache.js", document.baseURI).href;
+      const controlsGame = () => workers.controller?.scriptURL === workerUrl;
+      if (controlsGame()) return;
+
+      const controlled = new Promise(resolve => {
+        onControllerChange = () => { if (controlsGame()) resolve(); };
+        workers.addEventListener("controllerchange", onControllerChange);
+      });
+      await deadline(workers.register(workerUrl, { updateViaCache: "none" })
+        .then(() => controlsGame() ? undefined : controlled), 1500);
+    } catch {
+      // Some embedded browsers disable service workers. The Unity loader can still fetch its files.
+    } finally {
+      if (onControllerChange) workers.removeEventListener("controllerchange", onControllerChange);
+    }
+  }
+
   const canvas = document.querySelector("#unity-canvas");
   const loading = document.querySelector("#loading");
   const progress = document.querySelector("#progress");
@@ -162,6 +185,7 @@
   window.startCoinTime = async function (unity) {
     if (starting) return;
     starting = true;
+    const assetCache = prepareAssetCache();
     try {
       try {
         provider = await deadline(window.coinTimeProvider({
@@ -178,6 +202,7 @@
       if (provider.beforeGame) earlyAd = advertisement(provider.beforeGame);
 
       pause("hidden", document.hidden);
+      await assetCache;
       await script(unity.loader);
       instance = await createUnityInstance(canvas, unity, value => { progress.value = value; });
       syncState();
